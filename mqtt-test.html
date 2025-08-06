@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MQTT Test Client</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-button { margin: 10px; padding: 10px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .test-button:hover { background: #0056b3; }
+        .message-box { margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 5px; }
+        textarea { width: 100%; height: 100px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>MQTT Test Client</h1>
+    <p>Broker: ws://192.168.50.10:9001/ws</p>
+    <p>Topic: music/knob/all</p>
+    
+    <div>
+        <h3>Quick Test Messages:</h3>
+        <button class="test-button" onclick="sendTest1()">Test 1: Update Existing</button>
+        <button class="test-button" onclick="sendTest2()">Test 2: Add New Genres</button>
+        <button class="test-button" onclick="sendTest3()">Test 3: Mixed (Existing + New)</button>
+        <button class="test-button" onclick="sendTest4()">Test 4: Remove Unmentioned</button>
+        <button class="test-button" onclick="sendTest5()">Test 5: Only 2 Prompts</button>
+    </div>
+    
+    <div>
+        <h3>Custom Message:</h3>
+        <textarea id="customMessage" placeholder="Enter your JSON message here...">{
+  "emotional Keys": "0.2",
+  "Anime Textures": "0.5",
+  "hip hop beat": "1.0",
+  "punk Guitar": "0.3"
+}</textarea>
+        <button class="test-button" onclick="sendCustomMessage()">Send Custom Message</button>
+    </div>
+    
+    <div id="status"></div>
+
+    <script>
+        const client = mqtt.connect('ws://192.168.50.10:9001/ws');
+        
+        client.on('connect', () => {
+            document.getElementById('status').innerHTML = '<p style="color: green;">Connected to MQTT broker</p>';
+        });
+        
+        client.on('error', (err) => {
+            document.getElementById('status').innerHTML = '<p style="color: red;">Connection error: ' + err.message + '</p>';
+        });
+        
+        function sendMessage(message) {
+            client.publish('music/knob/all', JSON.stringify(message));
+            document.getElementById('status').innerHTML = '<p style="color: blue;">Message sent: ' + JSON.stringify(message) + '</p>';
+        }
+        
+        function sendTest1() {
+            const message = {
+                "emotional Keys": "0.8",
+                "Anime Textures": "0.4",
+                "hip hop beat": "0.2",
+                "punk Guitar": "0.1"
+            };
+            sendMessage(message);
+        }
+        
+        function sendTest2() {
+            const message = {
+                "Jazz Piano": "0.2",
+                "Rock Drums": "0.5",
+                "Electronic bass": "1.0",
+                "Classical String": "0.3"
+            };
+            sendMessage(message);
+        }
+        
+        function sendTest3() {
+            const message = {
+                "emotional Keys": "0.6",
+                "Anime Textures": "0.3",
+                "Jazz Piano": "0.8",
+                "Rock Drums": "0.4"
+            };
+            sendMessage(message);
+        }
+        
+        function sendTest4() {
+            const message = {
+                "emotional Keys": "0.7",
+                "hip hop beat": "0.9"
+            };
+            sendMessage(message);
+        }
+        
+        function sendTest5() {
+            const message = {
+                "Jazz Piano": "0.5",
+                "Rock Drums": "0.8"
+            };
+            sendMessage(message);
+        }
+        
+        function sendCustomMessage() {
+            const customText = document.getElementById('customMessage').value;
+            try {
+                const message = JSON.parse(customText);
+                sendMessage(message);
+            } catch (e) {
+                document.getElementById('status').innerHTML = '<p style="color: red;">Invalid JSON: ' + e.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html> 
